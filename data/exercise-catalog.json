@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "1.0.3",
+  "catalogVersion": "1.0.4",
   "namespace": "workout-tracker",
   "description": "Stable app-owned exercise identifiers; not external standard IDs.",
   "exercises": [
@@ -391,6 +391,45 @@
       "defaultRestSeconds": 90,
       "modifiers": [
         "lying"
+      ],
+      "externalIds": {}
+    },
+    {
+      "id": "single-arm-reverse-pec-deck-fly",
+      "nameKo": "원암 리버스 펙덱 플라이",
+      "nameEn": "Single-arm Reverse Pec Deck Fly",
+      "aliases": [
+        "원암 리버스 펙덱",
+        "한팔 리버스 펙덱"
+      ],
+      "primaryMuscles": [
+        "rear-deltoids"
+      ],
+      "equipment": "reverse-pec-deck",
+      "measurementType": "unilateral-weight-reps",
+      "defaultRestSeconds": 90,
+      "modifiers": [
+        "one-arm"
+      ],
+      "externalIds": {}
+    },
+    {
+      "id": "single-arm-lat-pulldown",
+      "nameKo": "원암 랫풀다운",
+      "nameEn": "Single-arm Lat Pulldown",
+      "aliases": [
+        "한팔 랫풀다운",
+        "원암 랫 풀다운"
+      ],
+      "primaryMuscles": [
+        "lats",
+        "upper-back"
+      ],
+      "equipment": "lat-pulldown-machine",
+      "measurementType": "unilateral-weight-reps",
+      "defaultRestSeconds": 90,
+      "modifiers": [
+        "one-arm"
       ],
       "externalIds": {}
     }
