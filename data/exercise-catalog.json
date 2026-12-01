@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "1.0.4",
+  "catalogVersion": "1.0.5",
   "namespace": "workout-tracker",
   "description": "Stable app-owned exercise identifiers; not external standard IDs.",
   "exercises": [
@@ -430,6 +430,26 @@
       "defaultRestSeconds": 90,
       "modifiers": [
         "one-arm"
+      ],
+      "externalIds": {}
+    },
+    {
+      "id": "neutral-grip-lat-pulldown",
+      "nameKo": "뉴트럴 그립 랫풀다운",
+      "nameEn": "Neutral-grip Lat Pulldown",
+      "aliases": [
+        "뉴트럴 랫풀다운",
+        "뉴트럴 그립 랫 풀다운"
+      ],
+      "primaryMuscles": [
+        "lats",
+        "upper-back"
+      ],
+      "equipment": "lat-pulldown-machine",
+      "measurementType": "weight-reps",
+      "defaultRestSeconds": 90,
+      "modifiers": [
+        "neutral-grip"
       ],
       "externalIds": {}
     }
