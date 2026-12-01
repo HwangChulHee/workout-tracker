@@ -27,12 +27,12 @@ export interface RemoteStorage {
   write(path: string, text: string, sha?: string): Promise<void>
 }
 
-export class GitHubStorage implements RemoteStorage {
-  private branch = ''
+export class GitHubReader implements Pick<RemoteStorage, 'list' | 'read'> {
+  protected branch = ''
 
   constructor(private readonly token: string, private readonly fetcher = fetch, private readonly signal?: AbortSignal) {}
 
-  private async request(path: string, options?: { method?: 'PUT'; body?: string; allowMissing?: boolean }) {
+  protected async request(path: string, options?: { method?: 'PUT'; body?: string; allowMissing?: boolean }) {
     this.signal?.throwIfAborted()
     let response: Response
     const deadline = AbortSignal.timeout(15000)
@@ -67,7 +67,7 @@ export class GitHubStorage implements RemoteStorage {
     }
     if (response.status === 401) throw new GitHubError('PAT가 만료되었거나 유효하지 않아요. 새 토큰으로 다시 연결해 주세요.', 'auth')
     if (response.status === 403 || response.status === 404) {
-      throw new GitHubError('비공개 workout-data 접근 권한을 확인해 주세요. 저장에는 Contents 쓰기 권한이 필요해요.', 'permission')
+      throw new GitHubError('PAT가 workout-data에 접근할 수 있는지, Contents 읽기 권한이 있는지 확인해 주세요.', 'permission')
     }
     if (options?.method === 'PUT' && [409, 422].includes(response.status)) {
       throw new GitHubError('원격 버전이 바뀌었거나 GitHub가 쓰기를 거부했어요.', 'sha')
@@ -117,6 +117,9 @@ export class GitHubStorage implements RemoteStorage {
     }
   }
 
+}
+
+export class GitHubStorage extends GitHubReader implements RemoteStorage {
   async write(path: string, text: string, sha?: string) {
     if (!bucketPath(path) || !this.branch) throw new GitHubError('연결된 원격 경로를 확인해 주세요.', 'format')
     await this.request('/contents/' + path, { method: 'PUT', body: JSON.stringify({

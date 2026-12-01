@@ -32,8 +32,8 @@ export default defineConfig({
         short_name: 'Workout',
         lang: 'ko',
         display: 'standalone',
-        background_color: '#101112',
-        theme_color: '#101112',
+        background_color: '#ffffff',
+        theme_color: '#ffffff',
         start_url: './',
         scope: './',
         icons: [
