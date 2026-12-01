@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { exerciseMeasurementType } from './catalog'
-import { sessionVolumeSummary, sideWeight, type Session, type SetEntry, type MeasurementType } from './model'
+import { sessionVolumeSummary, sideWeight, type SetEntry, type MeasurementType } from './model'
+import type { ViewerRepository } from './viewerRepository'
 
 function amount(value: number | null | undefined, unit: string, estimated = false) {
   return value == null ? '미기록' : (estimated ? '약 ' : '') + value + unit
@@ -15,16 +17,26 @@ function setSummary(set: SetEntry, type: MeasurementType) {
   return (type === 'weight-reps' ? amount(set.weightKg, 'kg') + ' × ' : '') + amount(set.reps, '회', set.repsEstimated)
 }
 
-export function WorkoutRecords({ sessions }: { sessions: Session[] }) {
+export function WorkoutRecords({ repo }: { repo: ViewerRepository }) {
   const [date, setDate] = useState('')
-  const latest = sessions[0]?.date ?? ''
-  const selected = sessions.find((session) => session.date === date) ?? sessions[0]
-  if (!selected) return <p className="empty">저장된 운동 기록이 없어요.</p>
+  const [month, setMonth] = useState('')
+  const dates = useLiveQuery(repo.dates, [repo])
+  const months = [...new Set(dates?.map((day) => day.slice(0, 7)))]
+  const activeMonth = months.includes(month) ? month : months[0]
+  const visible = dates?.filter((day) => day.startsWith(activeMonth)) ?? []
+  const activeDate = visible.includes(date) ? date : visible[0]
+  const selected = useLiveQuery(() => activeDate ? repo.session(activeDate) : undefined, [repo, activeDate])
+  if (!dates) return <p className="empty">기록을 불러오는 중이에요.</p>
+  if (!dates.length) return <p className="empty">저장된 운동 기록이 없어요.</p>
+  if (!selected || selected.date !== activeDate) return <p className="empty">기록을 불러오는 중이에요.</p>
   const volume = sessionVolumeSummary(selected)
   return <>
     <section className="panel stack">
+      {months.length > 1 && <label>운동 월<select value={activeMonth} onChange={(event) => setMonth(event.target.value)}>
+        {months.map((item) => <option key={item} value={item}>{item}</option>)}
+      </select></label>}
       <label>운동 날짜<select value={selected.date} onChange={(event) => setDate(event.target.value)}>
-        {sessions.map((session) => <option key={session.id} value={session.date}>{session.date}{session.date === latest ? ' · 최신' : ''}</option>)}
+        {visible.map((day) => <option key={day} value={day}>{day}{day === dates[0] ? ' · 최신' : ''}</option>)}
       </select></label>
       <p className="muted">운동 {selected.exercises.length}종목 · 세트 {selected.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)}개
         {volume.known && ' · 볼륨 ' + (volume.estimated ? '약 ' : '') + volume.total.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + 'kg' + (volume.partial ? ' (일부)' : '')}</p>

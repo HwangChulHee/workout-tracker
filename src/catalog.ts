@@ -19,6 +19,8 @@ const ambiguous = new Map(Object.entries(source.ambiguousTerms).map(([term, keys
 
 export const isLegacyExercise = (key: string) => legacyKeys.has(key)
 export const officialExercise = (key: string) => officialByKey.get(key)
+const musclesByKey = new Map(source.exercises.map(({ id, primaryMuscles }) => [id, primaryMuscles]))
+export const primaryMuscles = (key: string) => musclesByKey.get(key) ?? []
 
 export function exerciseMeasurementType(exercise: Exercise): MeasurementType {
   const type = exercise.measurementType ?? officialExercise(exercise.exerciseKey)?.measurementType

@@ -32,7 +32,7 @@ export class GitHubReader implements Pick<RemoteStorage, 'list' | 'read'> {
 
   constructor(private readonly token: string, private readonly fetcher = fetch, private readonly signal?: AbortSignal) {}
 
-  protected async request(path: string, options?: { method?: 'PUT'; body?: string; allowMissing?: boolean }) {
+  protected async request(path: string, options?: { method?: 'PUT'; body?: string; allowMissing?: boolean; etag?: string }) {
     this.signal?.throwIfAborted()
     let response: Response
     const deadline = AbortSignal.timeout(15000)
@@ -41,7 +41,8 @@ export class GitHubReader implements Pick<RemoteStorage, 'list' | 'read'> {
       response = await fetcher(repositoryUrl + path, {
         method: options?.method ?? 'GET', body: options?.body,
         headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + this.token,
-          'X-GitHub-Api-Version': '2022-11-28', ...(options?.body ? { 'Content-Type': 'application/json' } : {}) },
+          'X-GitHub-Api-Version': '2022-11-28', ...(options?.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(options?.etag ? { 'If-None-Match': options.etag } : {}) },
         signal: this.signal ? AbortSignal.any([this.signal, deadline]) : deadline,
         cache: 'no-store', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
       })
@@ -49,7 +50,7 @@ export class GitHubReader implements Pick<RemoteStorage, 'list' | 'read'> {
       this.signal?.throwIfAborted()
       throw new GitHubError('GitHub에 연결할 수 없어요. 연결이 돌아오면 다시 시도해요.', 'network')
     }
-    if (response.ok) return response
+    if (response.ok || (response.status === 304 && options?.etag)) return response
     if (response.status === 404 && options?.allowMissing) return null
     const retry = response.headers.get('retry-after')
     const rateMessage = response.status === 403 ? await response.json().then(
@@ -101,22 +102,56 @@ export class GitHubReader implements Pick<RemoteStorage, 'list' | 'read'> {
     return paths
   }
 
+  async manifest(etag?: string): Promise<{ files: { path: string; sha: string }[]; etag?: string } | null> {
+    const response = (await this.request('/git/trees/HEAD?recursive=1', { etag }))!
+    if (response.status === 304) return null
+    const data = await response.json()
+    if (data?.truncated !== false || !Array.isArray(data.tree)) {
+      throw new GitHubError('원격 파일 목록이 완전하지 않아요.', 'format')
+    }
+    const files: { path: string; sha: string }[] = []
+    for (const item of data.tree) {
+      if (item?.type !== 'blob' || typeof item.path !== 'string' || !bucketPath(item.path)) continue
+      if (typeof item.sha !== 'string' || !/^[0-9a-f]{40}$/.test(item.sha)) {
+        throw new GitHubError('원격 파일 버전을 확인할 수 없어요.', 'format')
+      }
+      files.push({ path: item.path, sha: item.sha })
+    }
+    return { files, etag: response.headers.get('etag') ?? undefined }
+  }
+
+  async readBlob(sha: string) {
+    if (!/^[0-9a-f]{40}$/.test(sha)) throw new GitHubError('지원하지 않는 원격 파일 버전이에요.', 'format')
+    const response = await this.request('/git/blobs/' + sha, { allowMissing: true })
+    if (!response) throw new GitHubError('원격 파일을 찾을 수 없어요. 잠시 후 다시 불러와 주세요.', 'format')
+    const blob = await response.json()
+    if (blob?.sha !== sha) throw new GitHubError('요청한 원격 파일 버전과 일치하지 않아요.', 'format')
+    return decodeBlob(blob)
+  }
+
   async read(path: string) {
     if (!bucketPath(path)) throw new GitHubError('지원하지 않는 원격 경로예요.', 'format')
     const response = await this.request('/contents/' + path + '?ref=' + encodeURIComponent(this.branch), { allowMissing: true })
     if (!response) return null
     const file = await response.json()
-    if (file?.type !== 'file' || typeof file.sha !== 'string' || file.encoding !== 'base64' || typeof file.content !== 'string') {
+    if (file?.type !== 'file' || typeof file.sha !== 'string') {
       throw new GitHubError('GitHub에서 JSON 파일의 본문과 SHA를 읽을 수 없어요.', 'format')
     }
-    try {
-      const bytes = Uint8Array.from(atob(file.content), (character) => character.charCodeAt(0))
-      return { sha: file.sha as string, text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }
-    } catch {
-      throw new GitHubError('원격 파일이 올바른 UTF-8 JSON이 아니에요.', 'format')
-    }
+    return { sha: file.sha as string, text: decodeBlob(file) }
   }
 
+}
+
+function decodeBlob(blob: { encoding?: unknown; content?: unknown }) {
+  if (blob.encoding !== 'base64' || typeof blob.content !== 'string') {
+    throw new GitHubError('GitHub에서 JSON 파일의 본문을 읽을 수 없어요.', 'format')
+  }
+  try {
+    const bytes = Uint8Array.from(atob(blob.content), (character) => character.charCodeAt(0))
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    throw new GitHubError('원격 파일이 올바른 UTF-8 JSON이 아니에요.', 'format')
+  }
 }
 
 export class GitHubStorage extends GitHubReader implements RemoteStorage {
