@@ -5,7 +5,7 @@
 1. GitHub **Settings → Developer settings → Personal access tokens → Fine-grained tokens**에서 새 토큰을 만듭니다.
 2. **Resource owner**를 `HwangChulHee`로 지정하고 **Only select repositories**에서 비공개 `workout-data`만 선택합니다.
 3. **Repository permissions → Contents → Read-only**를 선택합니다. 필수 Metadata 읽기 권한은 GitHub에서 부여합니다.
-4. 만료일을 정해 발급한 다음 앱의 **설정 → GitHub 연결**에 직접 입력합니다.
+4. 만료일을 정해 발급한 다음 앱의 **로그인** 화면에 직접 입력합니다.
 
 [GitHub 토큰 관리 문서](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 
@@ -13,7 +13,7 @@
 
 연결하면 `workouts/YYYY-MM.json`과 `body/YYYY.json`을 읽어 화면에 표시합니다. **다시 불러오기**를 누르면 원격 기록을 갱신하고, 브라우저가 온라인으로 돌아올 때도 자동으로 읽습니다. 갱신이 실패하면 같은 페이지에서 이전에 성공한 조회 결과를 볼 수 있습니다. 새로고침 후에는 GitHub에서 다시 읽어야 합니다.
 
-기본 토큰 보관은 현재 실행의 메모리에 한정합니다. **이 브라우저에 토큰 기억하기**를 선택하면 브라우저 로컬 저장소에 토큰이 남으며, 같은 출처의 스크립트나 기기가 침해될 경우 노출될 수 있습니다. **연결 해제**는 보관한 토큰과 화면의 기록을 지웁니다. 만료된 토큰은 GitHub에서 다시 발급해 **토큰 교체**로 입력하세요.
+로그인에 성공하면 브라우저 로컬 저장소에 토큰을 저장합니다. 다음 방문에서 GitHub 접근을 다시 확인한 뒤 기록 화면을 엽니다. 같은 출처의 스크립트나 기기가 침해되면 토큰이 노출될 수 있으므로 공유 기기에서는 **설정 → 로그아웃**을 사용하세요. 로그아웃은 저장된 토큰과 화면의 기록을 지웁니다. 토큰이 만료되거나 접근 권한이 없어지면 새 토큰으로 로그인해야 합니다.
 
 정적 앱은 공개되며 PAT는 HTTPS의 Authorization 헤더로만 전달됩니다. API 응답은 서비스 워커에 캐시하지 않습니다. 이전 버전이 저장한 IndexedDB 기록은 조회 앱에서 사용하지 않으며 기존 데이터는 보존됩니다.
 
