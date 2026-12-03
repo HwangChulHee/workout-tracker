@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "1.0.5",
+  "catalogVersion": "1.0.6",
   "namespace": "workout-tracker",
   "description": "Stable app-owned exercise identifiers; not external standard IDs.",
   "exercises": [
@@ -450,6 +450,48 @@
       "defaultRestSeconds": 90,
       "modifiers": [
         "neutral-grip"
+      ],
+      "externalIds": {}
+    },
+    {
+      "id": "machine-hip-abduction",
+      "nameKo": "힙 어브덕션 머신",
+      "nameEn": "Machine Hip Abduction",
+      "aliases": [
+        "힙 어브덕션",
+        "힙 어브덕션 머신",
+        "다리 벌리기 머신"
+      ],
+      "primaryMuscles": [
+        "glutes"
+      ],
+      "equipment": "hip-abduction-machine",
+      "measurementType": "weight-reps",
+      "defaultRestSeconds": 90,
+      "modifiers": [
+        "machine",
+        "seated"
+      ],
+      "externalIds": {}
+    },
+    {
+      "id": "machine-biceps-curl",
+      "nameKo": "머신 암컬",
+      "nameEn": "Machine Biceps Curl",
+      "aliases": [
+        "암컬",
+        "암컬 머신",
+        "머신 바이셉스 컬",
+        "이두 컬 머신"
+      ],
+      "primaryMuscles": [
+        "biceps"
+      ],
+      "equipment": "machine",
+      "measurementType": "weight-reps",
+      "defaultRestSeconds": 90,
+      "modifiers": [
+        "machine"
       ],
       "externalIds": {}
     }
