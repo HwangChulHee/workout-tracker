@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "1.0.6",
+  "catalogVersion": "1.0.7",
   "namespace": "workout-tracker",
   "description": "Stable app-owned exercise identifiers; not external standard IDs.",
   "exercises": [
@@ -492,6 +492,28 @@
       "defaultRestSeconds": 90,
       "modifiers": [
         "machine"
+      ],
+      "externalIds": {}
+    },
+    {
+      "id": "machine-leg-extension",
+      "nameKo": "레그 익스텐션 머신",
+      "nameEn": "Machine Leg Extension",
+      "aliases": [
+        "레그 익스텐션",
+        "레그익스텐션",
+        "머신 레그 익스텐션",
+        "레그 익스텐션 머신"
+      ],
+      "primaryMuscles": [
+        "quadriceps"
+      ],
+      "equipment": "leg-extension-machine",
+      "measurementType": "weight-reps",
+      "defaultRestSeconds": 90,
+      "modifiers": [
+        "machine",
+        "seated"
       ],
       "externalIds": {}
     }
