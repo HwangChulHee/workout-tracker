@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "1.0.7",
+  "catalogVersion": "1.0.8",
   "namespace": "workout-tracker",
   "description": "Stable app-owned exercise identifiers; not external standard IDs.",
   "exercises": [
@@ -516,6 +516,28 @@
         "seated"
       ],
       "externalIds": {}
+    },
+    {
+      "id": "machine-pec-deck-fly",
+      "nameKo": "펙덱 플라이",
+      "nameEn": "Machine Pec Deck Fly",
+      "aliases": [
+        "가슴 펙덱",
+        "가슴 펙덱 플라이",
+        "펙덱 플라이 머신",
+        "머신 체스트 플라이"
+      ],
+      "primaryMuscles": [
+        "chest"
+      ],
+      "equipment": "pec-deck-machine",
+      "measurementType": "weight-reps",
+      "defaultRestSeconds": 90,
+      "modifiers": [
+        "machine",
+        "seated"
+      ],
+      "externalIds": {}
     }
   ],
   "ambiguousTerms": {
@@ -553,6 +575,11 @@
     "레그컬": [
       "machine-leg-curl",
       "lying-machine-leg-curl"
+    ],
+    "펙덱": [
+      "machine-pec-deck-fly",
+      "reverse-pec-deck-fly",
+      "single-arm-reverse-pec-deck-fly"
     ]
   }
 }
