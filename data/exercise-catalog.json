@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "1.0.8",
+  "catalogVersion": "1.0.9",
   "namespace": "workout-tracker",
   "description": "Stable app-owned exercise identifiers; not external standard IDs.",
   "exercises": [
@@ -536,6 +536,28 @@
       "modifiers": [
         "machine",
         "seated"
+      ],
+      "externalIds": {}
+    },
+    {
+      "id": "dumbbell-hammer-curl",
+      "nameKo": "덤벨 해머컬",
+      "nameEn": "Dumbbell Hammer Curl",
+      "aliases": [
+        "해머컬",
+        "해머 컬",
+        "덤벨 해머 컬"
+      ],
+      "primaryMuscles": [
+        "biceps",
+        "brachialis",
+        "brachioradialis"
+      ],
+      "equipment": "dumbbell",
+      "measurementType": "unilateral-weight-reps",
+      "defaultRestSeconds": 90,
+      "modifiers": [
+        "neutral-grip"
       ],
       "externalIds": {}
     }
